@@ -94,9 +94,21 @@ export default function App() {
       );
     })
     .sort((a, b) => {
-      const dateA = new Date(a.created_at || 0);
-      const dateB = new Date(b.created_at || 0);
-      return dateB - dateA;
+      const dateA = new Date(a.created_at || 0).getTime();
+      const dateB = new Date(b.created_at || 0).getTime();
+      
+      // Handle invalid date strings
+      const timeA = isNaN(dateA) ? 0 : dateA;
+      const timeB = isNaN(dateB) ? 0 : dateB;
+      
+      if (timeA !== timeB) {
+        return timeB - timeA; // Newest first
+      }
+      
+      // Fallback to customer_id (assuming higher ID = newer)
+      const idA = parseInt(a.customer_id) || 0;
+      const idB = parseInt(b.customer_id) || 0;
+      return idB - idA;
     });
 
   return (
